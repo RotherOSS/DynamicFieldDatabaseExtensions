@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2019 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 7cc84ce13c8e6c3485605ade5585014abd911579 - Kernel/System/DynamicField/Driver/BaseDatabase.pm
+# $origin: otobo - 25d2529cfbd95454c1190990e2b8aac1ec71ae80 - Kernel/System/DynamicField/Driver/BaseDatabase.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -350,27 +350,15 @@ sub EditFieldRender {
         @Values = ( $Param{Value} );
     }
 
+    # check if there is a Template and retrieve the dynamic field value from there
+    if ( IsHashRefWithData( $Param{Template} ) && defined $Param{Template}->{$FieldName} ) {
+        @Values = ref $Param{Template}->{$FieldName} eq 'ARRAY' ? $Param{Template}->{$FieldName}->@* : ( $Param{Template}->{$FieldName} );
+    }
+
     # Set new line separator.
     my $ItemSeparator = ', ';
 
     $Value = join $ItemSeparator, @Values;
-
-    # Extract the dynamic field value from the web request and set it if present. Do this after
-    #   stored value is retrieved and processed, so it can be overridden if form has refreshed for
-    #   some reasons (i.e. attachment has been uploaded). See bug#12453 for more information.
-    my $FieldValue = $Self->EditFieldValueGet(
-        %Param,
-    );
-
-    # set values from ParamObject if present
-    if ( $FieldConfig->{MultiValue} ) {
-        if ( $FieldValue->@* ) {
-            $Value = $FieldValue;
-        }
-    }
-    elsif ( defined $FieldValue ) {
-        $Value = $FieldValue;
-    }
 
     if ( !ref $Value ) {
         $Value = [$Value];

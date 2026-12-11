@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2019 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 6efdc7bf2a3325277cd79a60f0f2407f8ad59e87 - Kernel/Modules/AdminDynamicFieldDB.pm
+# $origin: otobo - 374ea34ff111fcafdca183042063f8e30dd3a305 - Kernel/Modules/AdminDynamicFieldDB.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -398,7 +398,7 @@ sub _Change {
     return $Self->_ShowScreen(
         %Param,
         %GetParam,
-        %${DynamicFieldData},
+        $DynamicFieldData->%*,
         %Config,
         ID             => $FieldID,
         Mode           => 'Change',
@@ -684,7 +684,7 @@ sub _ShowScreen {
         # check for namespace
         if ( $Param{Name} =~ /(.*)-(.*)/ ) {
             $Namespace = $1;
-            $Param{PlainFieldName} = $2 unless $Param{CloneFieldID};
+            $Param{PlainFieldName} = $2;
         }
         else {
             $Param{PlainFieldName} = $Param{Name};
@@ -852,9 +852,10 @@ sub _ShowScreen {
     # Get a list of available dynamic fields for use as filters.
     my %DynamicFieldList = %{
         $DynamicFieldObject->DynamicFieldList(
+            ObjectType => [ 'Ticket', 'Article' ],
             Valid      => 1,
             ResultType => 'HASH',
-        )
+        ) // {}
     };
 
     # Add the dynamic fields to the hash.
