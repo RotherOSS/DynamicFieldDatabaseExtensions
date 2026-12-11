@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2019 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 862a9d7c6680d15eeb08e348b2040a419ec378e8 - Kernel/Modules/AdminDynamicFieldDB.pm
+# $origin: otobo - 563398e9986549b8b51e1e4996fbe905d7af93f3 - Kernel/Modules/AdminDynamicFieldDB.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -727,7 +727,7 @@ sub _ShowScreen {
     my %DynamicfieldNamesList;
     for my $Dynamicfield ( @{$DynamicFieldList} ) {
         push @DynamicfieldOrderList, $Dynamicfield->{FieldOrder};
-        $DynamicfieldNamesList{ $Dynamicfield->{FieldOrder} } = $Dynamicfield->{Label};
+        $DynamicfieldNamesList{ $Dynamicfield->{FieldOrder} } = "$Dynamicfield->{Name} ($Dynamicfield->{Label})";
     }
 
     # When adding we need to create an extra order number for the new field.
@@ -760,7 +760,7 @@ sub _ShowScreen {
         PossibleNone  => 0,
         Translation   => 0,
         Sort          => 'NumericKey',
-        Class         => 'Modernize W75pc Validate_Number',
+        Class         => 'Modernize W90pc Validate_Number',
     );
 
     my $MultiValueStrg = $LayoutObject->BuildSelection(
@@ -785,7 +785,7 @@ sub _ShowScreen {
             PossibleNone  => 1,
             Translation   => 0,
             Sort          => 'AlphanumericValue',
-            Class         => 'Modernize W75pc',
+            Class         => 'Modernize W90pc',
         );
 
         $LayoutObject->Block(

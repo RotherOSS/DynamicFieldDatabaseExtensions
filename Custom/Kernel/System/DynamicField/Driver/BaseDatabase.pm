@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2019 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - 6037c557df653c401757d56455482d1cbab358c1 - Kernel/System/DynamicField/Driver/BaseDatabase.pm
+# $origin: otobo - 6d7ccc633c5ba2d976e3d41722080168b1fc5081 - Kernel/System/DynamicField/Driver/BaseDatabase.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -376,8 +376,12 @@ sub EditFieldRender {
         @Values = ( $Param{Value} );
     }
 
-    if ( $FieldConfig->{Multiselect} ) {
+    # check if there is a Template and retrieve the dynamic field value from there
+    if ( IsHashRefWithData( $Param{Template} ) && defined $Param{Template}->{$FieldName} ) {
+        @Values = ref $Param{Template}->{$FieldName} eq 'ARRAY' ? $Param{Template}->{$FieldName}->@* : ( $Param{Template}->{$FieldName} );
+    }
 
+    if ( $FieldConfig->{Multiselect} ) {
         # prevent joining undef values
         @Values = map { $_ // '' } @Values;
 
@@ -387,23 +391,6 @@ sub EditFieldRender {
     }
     else {
         $Value = \@Values;
-    }
-
-    # Extract the dynamic field value from the web request and set it if present. Do this after
-    #   stored value is retrieved and processed, so it can be overridden if form has refreshed for
-    #   some reasons (i.e. attachment has been uploaded). See bug#12453 for more information.
-    my $FieldValue = $Self->EditFieldValueGet(
-        %Param,
-    );
-
-    # set values from ParamObject if present
-    if ( $FieldConfig->{MultiValue} ) {
-        if ( $FieldValue->@* ) {
-            $Value = $FieldValue;
-        }
-    }
-    elsif ( defined $FieldValue ) {
-        $Value = $FieldValue;
     }
 
     if ( !ref $Value ) {
